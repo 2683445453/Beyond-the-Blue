@@ -1,0 +1,19 @@
+{
+  "name": "beyond-the-blue",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A real-time summer rail journey across the sea in Three.js and WebGL 2.",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "bake": "node tools/bake-clouds.cjs 8192",
+    "preview": "node tools/build.cjs --review && node tools/postcards.cjs",
+    "check:views": "node tools/check-view.js",
+    "test": "npm run build && npm run check:views && node tools/smoke.cjs && node tools/smoke.cjs --phone"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#128bd8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230888d2'/%3E%3Cpath d='M6 25Q22 20 31 29Q41 15 59 15Q40 22 33 39Q21 26 6 25M9 48Q20 43 32 47T55 45Q46 52 32 50T9 48' fill='white'/%3E%3C/svg%3E">
+<meta name="description" content="一趟沿海而行的夏日列车。用四种视角，在云影、浪花和风铃声里自由旅行。">
+<title>Beyond the Blue ｜ 向着更远的地方</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="world" aria-label="海上列车与盛夏群岛的实时三维景色"></canvas>
+<div id="shade"></div>
+<div id="hud">
+  <header class="identity">
+    <h1>Beyond the Blue<svg viewBox="0 0 70 36" aria-hidden="true"><path fill="currentColor" d="M1 22Q14 17 24 23Q30 12 49 11Q32 16 26 29Q15 21 1 22M35 6Q43 4 50 7Q55 1 67 1Q56 3 51 11Q44 6 35 6"/></svg></h1>
+    <div class="subtitle">向着更远的地方</div>
+  </header>
+  <div class="tools">
+    <button id="sound" class="round" aria-label="开启环境声" aria-pressed="false" data-tip="开启环境声 M"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 8.5H3v7h2.8L11 20Z"/><path id="muted" d="m16 9 5.5 6m0-6L16 15"/><path id="waves" d="M15 8a5.7 5.7 0 0 1 0 8m3-11a9.8 9.8 0 0 1 0 14"/></svg></button>
+    <button id="photo" class="round" aria-label="保存风景照" data-tip="保存风景照 P"><svg viewBox="0 0 24 24"><path d="M4 6.7h3.4l1.5-2.5h6.2l1.5 2.5H20a2 2 0 0 1 2 2v9.1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.7a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/><path d="M18.5 9.8h.15"/></svg></button>
+    <button id="clean" class="round" aria-label="隐藏界面" data-tip="隐藏界面 H"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    <button id="full" class="round" aria-label="全屏" data-tip="全屏 F"><svg viewBox="0 0 24 24"><path id="expand" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/><path id="compress" d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg></button>
+  </div>
+  <div class="playback">
+    <button id="play" class="round" aria-label="暂停" data-tip="暂停 空格"><svg viewBox="0 0 24 24" stroke-width="0"><g id="pauseGlyph" fill="currentColor" stroke="none"><rect x="6.7" y="5" width="3.6" height="14" rx="1"/><rect x="13.7" y="5" width="3.6" height="14" rx="1"/></g><path id="playGlyph" fill="currentColor" stroke="none" d="M7 4 Q7 3 8 3.6L20 11.2Q21 12 20 12.8L8 20.4Q7 21 7 20Z"/></svg></button>
+    <button id="speed" class="speed" aria-label="切换播放速度" data-tip="切换播放速度">1×</button>
+  </div>
+  <nav class="modes glass" aria-label="镜头模式">
+    <button data-view="follow" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="16" rx="4"/><path d="M5 11h14M12 3v8M7.5 15h1m7 0h1M8 18.5l-3 3M16 18.5l3 3"/></svg>跟随列车</button>
+    <button data-view="cabin" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M3 8h18M3 17h18m-13 0 4-5 2.5 3L17 13l4 4"/><path d="M7.5 11.6h.12" stroke-width="2.4"/></svg>车厢视角</button>
+    <button data-view="film" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0-.8-4 18-3.5.8 4Z"/><path d="m6 4.5 3.9 3M12 3.2l3.9 3"/><path d="m11 12.3 4 2.2-4 2.2z" stroke-width="1.2" fill="currentColor"/></svg>电影运镜</button>
+    <button data-view="free" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M16.5 7.5 14 14l-6.5 2.5L10 10Z"/><path d="m10.5 10 3.5 3.5"/></svg>自由探索</button>
+  </nav>
+  <div class="assist">
+    <button id="help" aria-label="操作指南"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.85 2.85 0 1 1 4.45 2.51Q12 12.58 12 14m0 2.65v.1"/></svg><span>操作指南</span></button>
+  </div>
+  <button id="skip" class="glass">下一镜<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div id="stick" aria-label="平移摇杆"><i></i></div>
+  <div id="lift"><button class="round" data-y="1" aria-label="上升"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button class="round" data-y="-1" aria-label="下降"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button></div>
+</div>
+<dialog id="guide" aria-label="操作指南">
+  <button class="round" id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0L18 6"/></svg></button>
+  <div class="kicker">BEYOND THE BLUE</div>
+  <h2>操作指南</h2>
+  <dl>
+    <dt>切换视角</dt><dd>点击下方镜头，或按 <kbd>1</kbd> 至 <kbd>4</kbd></dd>
+    <dt>转动视线</dt><dd>拖动画面，滚轮或双指缩放</dd>
+    <dt>镜头归位</dt><dd>双击画面或按 <kbd>R</kbd></dd>
+    <dt>电影运镜</dt><dd>自动切镜，按 <kbd>←</kbd> <kbd>→</kbd> 选镜</dd>
+    <dt>自由探索</dt><dd class="keys"><kbd>WASD</kbd> 移动　<kbd>Q</kbd> <kbd>E</kbd> 升降<br>按住 <kbd>Shift</kbd> 加速</dd><dd class="touch">左侧摇杆移动，右侧箭头升降</dd>
+    <dt>暂停或继续</dt><dd>按空格键或点击播放按钮</dd>
+    <dt>纯净画面</dt><dd>按 <kbd>H</kbd> 隐藏，轻点画面恢复</dd>
+  </dl>
+  <p>按 <b>P</b> 留下风景照　·　按 <b>M</b> 听海风</p>
+</dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="flash"></div>
+<div id="loading"><div class="intro"><em>Beyond the Blue</em><span>向着更远的地方</span><i></i></div></div>
+<noscript>请开启 JavaScript 与 WebGL 2 以欣赏这趟海上旅程。</noscript>
+<script>/*APP*/</script>
+</body></html>
